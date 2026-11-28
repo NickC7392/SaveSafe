@@ -124,10 +124,16 @@ public class ViewSavingsGoal {
 		return layout;
 	}
 	
-	//make returnHome button accissible to application class for screen switching
+	//make returnHome button accessible to application class for screen switching
 	//ViewSavingsGoal -> MainMenu
 	public Button getReturnHome() {
 		return returnHome;
+	}
+	
+	//make editSavingsGoal button accessible to application class for screen switching
+	//ViewSavingsGoal -> EditSavingsGoal
+	public Button getEditSavings() {
+		return editSavingsGoal;
 	}
 
 }

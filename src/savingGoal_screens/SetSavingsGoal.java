@@ -1,13 +1,26 @@
 package savingGoal_screens;
 
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.time.LocalDate;
+
+import UserFeedback.AlertMessages;
+import database.IncomeDB;
+import database.SavingsGoalDB;
+import javafx.collections.FXCollections;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.Pane;
 import javafx.scene.shape.Line;
 import javafx.scene.text.Font;
+import objects.Income;
+import objects.SavingsGoal;
 
 public class SetSavingsGoal {
 	
@@ -19,6 +32,7 @@ public class SetSavingsGoal {
 	private Label savingsAmount;
 	private Label date;
 	private Label dollarSign;
+	private Label incomeTableLabel;
 	
 	private Line separator;
 	
@@ -28,6 +42,8 @@ public class SetSavingsGoal {
 	
 	private Button setSavings;
 	private Button returnHome;
+	
+	private TableView<Income> incomeTable;
 	
 	
 	public SetSavingsGoal() {
@@ -73,7 +89,7 @@ public class SetSavingsGoal {
 		//Savings amount label
 		savingsAmount = new Label("Savings Goal Amount:");
 		//Styling
-		savingsAmount.setLayoutX(400); //x coordinate
+		savingsAmount.setLayoutX(150); //x coordinate
 		savingsAmount.setLayoutY(260); //y coordinate
 		savingsAmount.setStyle("-fx-font-size: 25px;" +
 							  "-fx-text-fill: DARKSEAGREEN;");	
@@ -85,7 +101,7 @@ public class SetSavingsGoal {
 		savingsField.setFocusTraversable(false); //make it so text field is not selected by default
 		savingsField.setAlignment(Pos.CENTER); //set text to center of TextField
 		savingsField.setPrefSize(400, 75); //size of text field
-		savingsField.setLayoutX(400); //x coordinate
+		savingsField.setLayoutX(150); //x coordinate
 		savingsField.setLayoutY(300); //y coordinate
 		savingsField.setStyle("-fx-font-size: 25px;" +
 							  "-fx-text-fill: BLACK;");
@@ -93,7 +109,7 @@ public class SetSavingsGoal {
 		//dollar sign label for income amount text field
 		dollarSign = new Label("$");
 		//styling
-		dollarSign.setLayoutX(410); //x coordinate
+		dollarSign.setLayoutX(160); //x coordinate
 		dollarSign.setLayoutY(315); //y coordinate
 		dollarSign.setStyle("-fx-font-size: 30px;" +
 							"-fx-font-weight: BOLD;" +
@@ -102,21 +118,59 @@ public class SetSavingsGoal {
 		//savings goal date label
 		date = new Label("Date for Savings Goal:");
 		//Styling
-		date.setLayoutX(400); //x coordinate
+		date.setLayoutX(150); //x coordinate
 		date.setLayoutY(435); //y coordinate
 		date.setStyle("-fx-font-size: 25px;" +
 					  "-fx-text-fill: DARKSEAGREEN;");	
-		
+				
 		//DatePicker
 		savingsDate = new DatePicker();
 		//Styling
 		savingsDate.setPrefSize(400, 75); //size of DatePicker
 		savingsDate.getEditor().setAlignment(Pos.CENTER); //centers text  within DatePicker
 		savingsDate.setFocusTraversable(false); //make it so text field is not selected by default
-		savingsDate.setLayoutX(400); //x coordinate
+		savingsDate.setLayoutX(150); //x coordinate
 		savingsDate.setLayoutY(475); //y coordinate
 		savingsDate.setStyle("-fx-font-size: 25px;" +
 							"-fx-text-fill: BLACK;");	
+		
+		//label for income table
+		incomeTableLabel = new Label("Select Associated Income:");
+		//Styling
+		incomeTableLabel.setLayoutX(650);
+		incomeTableLabel.setLayoutY(260);
+		incomeTableLabel.setStyle("-fx-font-size: 25px;" +
+								  "-fx-text-fill: DARKSEAGREEN;");
+		
+		//income table for selection
+		incomeTable = new TableView<Income>();
+		
+		//Amount column
+		TableColumn<Income, BigDecimal> amountColumn = new TableColumn<>("Amount($)");
+		amountColumn.setCellValueFactory(new PropertyValueFactory<>("amount"));
+		//Styling
+		amountColumn.setPrefWidth(200);
+		amountColumn.setStyle("-fx-alignment: CENTER;" +
+							  "-fx-font-size: 20px;" +
+							  "-fx-font-weight: BOLD;");
+		
+		//Date column
+		TableColumn<Income, LocalDate> dateColumn = new TableColumn<>("Date");
+		dateColumn.setCellValueFactory(new PropertyValueFactory<>("date"));
+		//Styling
+		dateColumn.setPrefWidth(200);
+		dateColumn.setStyle("-fx-alignment: CENTER;" +
+							"-fx-font-size: 20px;" +
+							"-fx-font-weight: BOLD;");
+	
+		//add columns to table
+		incomeTable.getColumns().addAll(dateColumn, amountColumn);
+		
+		//Styling
+		incomeTable.setPrefSize(400, 250);
+		incomeTable.setLayoutX(650);
+		incomeTable.setLayoutY(300);
+		incomeTable.setStyle("-fx-background-color: #F1EBDD;");
 		
 		//save savings button
 		setSavings = new Button("Set Savings Goal");
@@ -129,6 +183,9 @@ public class SetSavingsGoal {
 							"-fx-text-fill: #123D2A;" +
 							"-fx-background-color: GOLDENROD;" +
 							"-fx-background-radius: 15px;"); //soft corners for button
+		
+		//functionality for setSavings button
+		setSavings.setOnAction(e -> saveSavings()); 
 		
 		//return home button
 		returnHome = new Button("Return Home");
@@ -146,7 +203,7 @@ public class SetSavingsGoal {
 							"-fx-background-radius: 15px;"); //soft corners for button);
 		
 		layout.getChildren().addAll(pageTitle, separator, savingsField, pageName, setSavings, pageInstruction,
-									savingsAmount, date, savingsDate, dollarSign, returnHome);
+									savingsAmount, date, savingsDate, dollarSign, returnHome, incomeTable, incomeTableLabel);
 			
 	}
 	
@@ -159,5 +216,95 @@ public class SetSavingsGoal {
 	public Button getReturnHome() {
 		return returnHome;
 	}
+	
+	
+	//load income records from sql into incomeTable
+	public void loadIncomeRecords() {
+		
+		try {
+			//create incomeDB object
+			IncomeDB incomeDB = new IncomeDB();
+			//retrieve records and populate incomeTable
+			incomeTable.setItems(FXCollections.observableArrayList(incomeDB.getAllIncome()));
+			//calls getAllIncome from incomeDB
+			//converts arraylist to observaleArrayList
+			//obserableArrayList to incomeTable
+			
+		  //catches DB errors
+		} catch (SQLException e) {
+			//user feedback incase of sql issue
+			AlertMessages.showAlert("Unable to retrieve income records.");
+			//display DB error details in console
+			e.printStackTrace();
+			
+		}
+	}
+	
+	public void saveSavings() {
+		
+		try {
+			//checks if amount field is empty
+			if(savingsField.getText().isEmpty()) {
+				//pop up for user feedback
+				AlertMessages.showAlert("Please enter a savings goal amount.");
+				return;
+			}
+			//get amount from savingsField
+			BigDecimal amount = new BigDecimal(savingsField.getText());
+			//get date from datepicker
+			LocalDate date = savingsDate.getValue();
+			//get selected income record from table
+			Income selectedIncome  = incomeTable.getSelectionModel().getSelectedItem();
+			
+			//checks if amount is > 0
+			if(amount.compareTo(BigDecimal.ZERO) <= 0) {
+				//pop up for user feedback
+				AlertMessages.showAlert("Savings amount must be greater than $0.00.");
+				return;	
+			}
+			//checks if date has been selected
+			if (date == null) {
+				//pop up for user feedback
+				AlertMessages.showAlert("Please select a savings goal date.");
+				return;
+			}
+			//checks if income has been selected from table
+			if (selectedIncome == null) {
+				//pop up for user feedback
+				AlertMessages.showAlert("Please select an associated Income.");
+				return;
+			}
+			//create savingsGoal object using selected incomeID, amount and date
+			//0 placeholder: SQL automatically generates ID
+			SavingsGoal savingsGoal = new SavingsGoal(0, selectedIncome.getIncomeID(), amount, date);
+			//create savingsGoalDB object
+			SavingsGoalDB savingsGoalDB = new SavingsGoalDB();
+			//save savings goal to DB
+			savingsGoalDB.addSavingsGoal(savingsGoal);
+			//pop up for successful save
+			AlertMessages.showAlert("Savings Goal has been successfully saved.");
+			//clear fields
+			savingsField.clear();
+			savingsDate.setValue(null);
+			incomeTable.getSelectionModel().clearSelection();
+		  //catches invalid amount
+		} catch (NumberFormatException e) {
+			//pop up for user feedback
+			AlertMessages.showAlert("Please enter a valid savings goal amount.");
+		  //catches sql errors
+		} catch (SQLException e) {
+			//pop up for user feedback
+			AlertMessages.showAlert("Unable to save Savings Goal. Please try again.");
+			//prints db error details in console
+			e.printStackTrace();
+			
+		}
+		
+		
+	}
+	
+	
+	
+
 	
 }

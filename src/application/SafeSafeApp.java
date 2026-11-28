@@ -12,6 +12,7 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 import objects.Income;
 import objects.Transaction;
+import savingGoal_screens.EditSavingsGoal;
 import savingGoal_screens.SetSavingsGoal;
 import savingGoal_screens.ViewSavingsGoal;
 import transaction_screens.AddTransaction;
@@ -33,6 +34,7 @@ public class SafeSafeApp extends Application{
 		EditTransaction editTransaction = new EditTransaction();
 		SetSavingsGoal setsavings = new SetSavingsGoal();
 		ViewSavingsGoal viewSavings = new ViewSavingsGoal();
+		EditSavingsGoal editSavings = new EditSavingsGoal();
 
 		
 		//uses getLayout method from MainMenu class to return its pane
@@ -151,6 +153,7 @@ public class SafeSafeApp extends Application{
 		
 		//SetSavings button in MainMenu; MainMenu -> SetSavingsGoal
 		main.getSetSavings().setOnAction(e -> {
+			setsavings.loadIncomeRecords(); //load income records into table every time screen is opened
 			scene.setRoot(setsavings.getLayout());
 		});
 		
@@ -168,6 +171,19 @@ public class SafeSafeApp extends Application{
 		viewSavings.getReturnHome().setOnAction(e -> {
 			scene.setRoot(main.getLayout());
 		});
+		
+		//EditSavings button in ViewSavingsGoal; ViewSavingsGoal -> EditSavingsGoal
+		viewSavings.getEditSavings().setOnAction(e -> {
+			scene.setRoot(editSavings.getLayout());
+		});
+		
+		//Cancel button in EditSavingsGoal; EditSavingsGoal -> ViewSavingsGoal
+		editSavings.getCancelButton().setOnAction(e -> {
+			scene.setRoot(viewSavings.getLayout());
+		});
+		
+		
+		
 		
 		
 		

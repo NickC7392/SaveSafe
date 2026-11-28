@@ -173,7 +173,8 @@ public class EditIncome {
 	public Button getCancelButton() {
 		return cancel;
 	}
-	
+	//makes saveChanges button accissible to application class for screen switching & savings changes (saveIncomeChanges method)
+	//EditIncome -> ViewIncome 
 	public Button getSaveChangesButton() {
 		return saveChanges;
 	}
