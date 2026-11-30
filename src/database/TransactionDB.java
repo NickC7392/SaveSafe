@@ -70,7 +70,7 @@ public class TransactionDB {
 		db.close();
 		
 	}
-	//used for retrieving all transaction records from DB for viewing in transactionField table
+	//used for retrieving all transaction records from DB for viewing in ViewTransaction screen
 	public ArrayList<Transaction> getAllTransaction() throws SQLException {
 		
 		//ArrayList to store transaction records

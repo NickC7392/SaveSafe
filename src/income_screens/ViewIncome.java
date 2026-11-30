@@ -102,7 +102,7 @@ public class ViewIncome {
 		//add columns to table
 		incomeTable.getColumns().addAll(dateColumn, amountColumn);
  	
-		 //Styling
+		//Styling for table
 		incomeTable.setPrefSize(900, 350); //size of incomeTable
 		incomeTable.setLayoutX(150); //x coordinate
 		incomeTable.setLayoutY(210); //y coordinate

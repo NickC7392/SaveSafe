@@ -1,12 +1,23 @@
 package savingGoal_screens;
 
+import javafx.collections.FXCollections;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.Pane;
 import javafx.scene.shape.Line;
 import javafx.scene.text.Font;
+import objects.SavingsGoal;
+
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.time.LocalDate;
+
+import UserFeedback.AlertMessages;
+import database.SavingsGoalDB;
 
 public class ViewSavingsGoal {
 	
@@ -18,7 +29,7 @@ public class ViewSavingsGoal {
 	
 	private Line separator;
 	
-	private TableView<String> savingsGoalTable; //TEMP !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+	private TableView<SavingsGoal> savingsGoalTable; 
 	
 	private Button editSavingsGoal;
 	private Button deleteSavingsGoal;
@@ -67,8 +78,39 @@ public class ViewSavingsGoal {
 								 "-fx-font-weight: BOLD;");
 		
 		//View Savings Goal table
-		savingsGoalTable = new TableView<String>(); //TEMP !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-		 //Styling
+		savingsGoalTable = new TableView<SavingsGoal>(); 
+		
+		//Amount column
+		TableColumn<SavingsGoal, BigDecimal> amountColumn = new TableColumn<>("Amount($)");
+		amountColumn.setCellValueFactory(new PropertyValueFactory<>("amount"));
+		//Styling
+		amountColumn.setPrefWidth(300);
+		amountColumn.setStyle("-fx-alignment: CENTER;" +
+							  "-fx-font-size: 20px;" +
+							  "-fx-font-weight: BOLD;");
+		
+		//Date column
+		TableColumn<SavingsGoal, LocalDate> dateColumn = new TableColumn<>("Date");
+		dateColumn.setCellValueFactory(new PropertyValueFactory<>("date"));
+		//Styling
+		dateColumn.setPrefWidth(300);
+		dateColumn.setStyle("-fx-alignment: CENTER;" +
+							"-fx-font-size: 20px;" +
+							"-fx-font-weight: BOLD;");
+		
+		//associated income column
+		TableColumn<SavingsGoal, BigDecimal> incomeAmountColumn = new TableColumn<>("Associated Income Amount");
+		incomeAmountColumn.setCellValueFactory(new PropertyValueFactory<>("incomeAmount"));
+		//Styling
+		incomeAmountColumn.setPrefWidth(300);
+		incomeAmountColumn.setStyle("-fx-alignment: CENTER;" +
+									"-fx-font-size: 20px;" +
+									"-fx-font-weight: BOLD;");
+		
+		//add columns to table
+		savingsGoalTable.getColumns().addAll(amountColumn, dateColumn, incomeAmountColumn);
+		
+		//Styling for table
 		savingsGoalTable.setPrefSize(900, 350); //size of incomeTable
 		savingsGoalTable.setLayoutX(150); //x coordinate
 		savingsGoalTable.setLayoutY(210); //y coordinate
@@ -135,6 +177,26 @@ public class ViewSavingsGoal {
 	public Button getEditSavings() {
 		return editSavingsGoal;
 	}
-
+	
+	//load SavingsGoal records from sql into savingsGoalTable
+	public void loadSavingsGoalRecords() {
+		
+		try {
+			//create SavingsGoalDB object
+			SavingsGoalDB savingsGoalDB = new SavingsGoalDB();
+			//retrieve SavingsGoal records and populate table
+			savingsGoalTable.setItems(FXCollections.observableArrayList(savingsGoalDB.getAllSavingsGoal()));
+			
+		  //catch DB errors	
+		} catch (SQLException e) {
+			//pop up for user feedback
+			AlertMessages.showAlert("Unable to retrieve savings records.");
+			//display error details in console
+			e.printStackTrace();
+			
+		}	
+	}
+	
+	
 }
 

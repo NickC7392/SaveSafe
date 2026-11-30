@@ -5,14 +5,13 @@ import java.time.LocalDate;
 
 public class SavingsGoal {
 	
-	private int savingsGoalID;
-	private int incomeID;
-	private BigDecimal amount;
-	private LocalDate date;
-	
+	private int savingsGoalID; //variable stores savingsGoal ID
+	private int incomeID; //variable stores income ID
+	private BigDecimal amount; //variable stores savingsGoal amount
+	private LocalDate date; //variable stores savingsGoal date
+	private BigDecimal incomeAmount;
 	
 	public SavingsGoal(int savingsGoalID,int incomeID, BigDecimal amount, LocalDate date) {
-		
 		this.savingsGoalID = savingsGoalID;
 		this.incomeID = incomeID;
 		this.amount = amount;
@@ -38,6 +37,10 @@ public class SavingsGoal {
 		return date;
 	}
 	
+	public  BigDecimal getIncomeAmount() {
+		return incomeAmount;
+	}
+	
 	//setters used for updating existing info
 	
 	public void setIncomeID(int incomeID) {
@@ -51,5 +54,10 @@ public class SavingsGoal {
 	public void setDate(LocalDate date) {
 		this.date = date;
 	}
+	
+	public void setIncomeAmount(BigDecimal incomeAmount) {
+		this.incomeAmount = (incomeAmount);
+	}
 
 }
+

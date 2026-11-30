@@ -78,6 +78,7 @@ public class ViewTransaction {
 		//Transaction table
 		transactionTable = new TableView<Transaction>();
 		
+		//Amount column
 		TableColumn<Transaction, BigDecimal> amountColumn = new TableColumn<>("Amount($)");
 		amountColumn.setCellValueFactory(new PropertyValueFactory<>("amount"));
 		amountColumn.setPrefWidth(225);
@@ -85,27 +86,34 @@ public class ViewTransaction {
 							  "-fx-font-size: 20px;" +
 							  "-fx-font-weight: BOLD;");
 		
+		//Category column
 		TableColumn<Transaction, String> categoryColumn = new TableColumn<>("Category");
 		categoryColumn.setCellValueFactory(new PropertyValueFactory<>("categoryName"));
+		//styling
 		categoryColumn.setPrefWidth(225);
 		categoryColumn.setStyle("-fx-alignment: CENTER;" +
 							   "-fx-font-size: 20px;" +
 							   "-fx-font-weight: BOLD;");
 		
+		//Description column
 		TableColumn<Transaction, String> descriptionColumn = new TableColumn<>("Description");
 		descriptionColumn.setCellValueFactory(new PropertyValueFactory<>("description"));
+		//styling
 		descriptionColumn.setPrefWidth(225);
 		descriptionColumn.setStyle("-fx-alignment: CENTER;" +
 							       "-fx-font-size: 20px;" +
 							       "-fx-font-weight: BOLD;");
 		
+		//Date column
 		TableColumn<Transaction, LocalDate> dateColumn = new TableColumn<>("Date");
 		dateColumn.setCellValueFactory(new PropertyValueFactory<>("date"));
+		//styling
 		dateColumn.setPrefWidth(225);
 		dateColumn.setStyle("-fx-alignment: CENTER;" +
 							"-fx-font-size: 20px;" +
 							"-fx-font-weight: BOLD;");
 		
+		//add columns to table
 		transactionTable.getColumns().addAll(
 				amountColumn,
 				categoryColumn,

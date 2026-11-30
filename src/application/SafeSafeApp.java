@@ -164,6 +164,7 @@ public class SafeSafeApp extends Application{
 		
 		//View Savings Goal button in MainMenu; MainMenu -> ViewSavingsGoal
 		main.getViewSavings().setOnAction(e -> {
+			viewSavings.loadSavingsGoalRecords(); //load SavingsGoal records into table every time screen opens
 			scene.setRoot(viewSavings.getLayout());
 		});
 		

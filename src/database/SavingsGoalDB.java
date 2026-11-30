@@ -1,7 +1,11 @@
 package database;
 
+import java.math.BigDecimal;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.util.ArrayList;
 
 import objects.SavingsGoal;
 
@@ -13,6 +17,7 @@ public class SavingsGoalDB {
 		db = new Database();
 	}
 	
+	//adds SavingsGoal record to DB
 	public void addSavingsGoal(SavingsGoal savingsGoal) throws SQLException {
 		
 		//sql statement to insert incomeID, amount & date
@@ -33,6 +38,46 @@ public class SavingsGoalDB {
 		statement.close();
 		//closes db connection
 		db.close();
+		
+	}
+	
+	//used for retrieving all SavingsGoal records from DB for viewing in ViewSavingsGoal screen
+	public ArrayList<SavingsGoal> getAllSavingsGoal() throws SQLException {
+		
+		//ArrayList to store SavingsGoal records
+		ArrayList<SavingsGoal> savingsGoalList = new ArrayList<>();
+		
+		//sql statement for retrieving SavingsGoal records
+		//ORDER BY goal_id DESC so that newest record is at top of table
+		//JOIN allows retrieval of income_id to associate SavingsGoal with
+		String sql = "SELECT * FROM savings_goal JOIN income USING (income_id) ORDER BY goal_id DESC";
+		
+		//prepares sql query
+		PreparedStatement statement = db.getConnection().prepareStatement(sql);
+		//execute query
+		ResultSet results = statement.executeQuery();
+		
+		//loop through SavingsGoal records
+		while(results.next()) {
+			
+			int savingsID = results.getInt("goal_id");//retrieve goal_id
+			int incomeID = results.getInt("income_id");//retrieve income_id
+			BigDecimal amount = results.getBigDecimal("goal_amount");//retrieve goal_amount
+			LocalDate date = results.getDate("goal_date").toLocalDate();//retrieve goal_date
+			BigDecimal incomeAmount = results.getBigDecimal("income_amount"); //retrieves income_amount
+			
+			//create new SavingsGoal object with retrieved info
+			SavingsGoal savingsGoal = new SavingsGoal(savingsID, incomeID, amount, date);
+			//sets associated income amount
+			savingsGoal.setIncomeAmount(incomeAmount);
+			//add newly created object to ArrayList
+			savingsGoalList.add(savingsGoal);
+		}
+		
+		results.close();//close resultset
+		statement.close();//close statement
+		db.close();//close DB connection
+		return savingsGoalList;//return ArrayList containing SavingsGoal record(s)
 		
 	}
 

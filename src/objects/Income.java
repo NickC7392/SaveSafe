@@ -9,7 +9,6 @@ public class Income {
 	private BigDecimal amount; //variable stores income amount
 	private LocalDate date; //variable stores income date
 	
-	//initalizes income objects variables
 	public Income(int incomeID, BigDecimal amount, LocalDate date) {
 		this.incomeID = incomeID;
 		this.amount = amount;

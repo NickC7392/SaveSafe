@@ -10,9 +10,8 @@ public class Transaction {
 	private int categoryID; //variable stores transaction category ID
 	private String description; //variable stores transaction description
 	private LocalDate date; //variable stores transaction date
-	private String categoryName;
+	private String categoryName; //variable stores category name
 	
-	//initalizes transaction objects variables
 	public Transaction(int transactionID, BigDecimal amount, int categoryID, String description, LocalDate date) {
 		this.transactionID = transactionID;
 		this.amount = amount;
