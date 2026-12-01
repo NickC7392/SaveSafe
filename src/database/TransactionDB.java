@@ -123,7 +123,7 @@ public class TransactionDB {
 		PreparedStatement statement = db.getConnection().prepareStatement(sql);
 		//sets transactionID to placeholder
 		statement.setInt(1, transactionID);
-		statement.executeUpdate(); //since DELETE removes record use .executeUpdaye()
+		statement.executeUpdate(); //since DELETE removes record use .executeUpdate()
 		//close statement
 		statement.close();
 		//close db connection

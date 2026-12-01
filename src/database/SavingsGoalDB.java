@@ -80,5 +80,20 @@ public class SavingsGoalDB {
 		return savingsGoalList;//return ArrayList containing SavingsGoal record(s)
 		
 	}
+	//used for deleting selected savingsGoal records from ViewSavingsGoal screen
+	public void deleteSavingsGoal(int savingsID) throws SQLException {
+		//sql query for deleting savingsGoal records
+		String sql = "DELETE FROM savings_goal WHERE goal_id = ?";
+		//prepares sql query
+		PreparedStatement statement = db.getConnection().prepareStatement(sql);
+		//sets savingsID to first placeholder
+		statement.setInt(1, savingsID);
+		statement.executeUpdate(); //since DELETE removes record use .executeUpdate()
+		//close statement
+		statement.close();
+		//close DB connection
+		db.close();
+		
+	}
 
 }

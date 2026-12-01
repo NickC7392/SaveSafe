@@ -140,6 +140,9 @@ public class ViewSavingsGoal {
 							  "-fx-font-weight: BOLD;" +
 							  "-fx-background-radius: 15px;"); //soft corners
 		
+		//functionality for deleteSavingsGoal button
+		deleteSavingsGoal.setOnAction(e -> deleteSelectedSavingsGoal());
+		
 		//Return to MainMenu button
 		returnHome = new Button("Return Home");
 		//Styling
@@ -195,6 +198,39 @@ public class ViewSavingsGoal {
 			e.printStackTrace();
 			
 		}	
+	}
+	
+	public void deleteSelectedSavingsGoal() {
+		
+		SavingsGoal selectedSavingsGoal = savingsGoalTable.getSelectionModel().getSelectedItem();
+		//checks to see if any record has been selected in savingsGoalTable
+		if (selectedSavingsGoal == null) {
+			//pop up for user feedback
+			AlertMessages.showAlert("Please select a savings goal record to delete.");
+			return;
+		}
+		//checks if user confirms delete (clicks delete on alertmessage)
+		if(AlertMessages.confirmDelete("Are you sure you want to delete this savings goal record?")) {
+			
+			try {
+				//create SavingsGoalDB object
+				SavingsGoalDB savingsGoalDB = new SavingsGoalDB();
+				//deletes selected savingsGoal record using ID
+				savingsGoalDB.deleteSavingsGoal(selectedSavingsGoal.getSavingsGoalID());
+				//reloads records in table so deleted record is removed
+				loadSavingsGoalRecords();
+				//pop up for user feedback
+				AlertMessages.showAlert("Savings goal record successfully deleted.");
+			  //catches DB errors
+			} catch (SQLException e) {
+				//pop up for user feedback
+				AlertMessages.showAlert("Unable to delete savings goal record.");
+				//display db errors in console
+				e.printStackTrace();
+				
+			}
+			
+		}
 	}
 	
 	

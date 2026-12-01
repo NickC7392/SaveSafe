@@ -232,7 +232,7 @@ public class ViewTransaction {
 				TransactionDB transactionDB = new TransactionDB();
 				//deletes selected transaction record using ID
 				transactionDB.deleteTransaction(selectedTransaction.getTransactionID());
-				//reloads records in table to deleted record isn't there anymore
+				//reloads records in table so deleted record isn't there anymore
 				loadTransactionRecords();
 				//pop up for confirmation
 				AlertMessages.showAlert("Transaction record successfully deleted.");
@@ -240,7 +240,7 @@ public class ViewTransaction {
 			} catch (SQLException e) {
 				//pop up incase of DB error
 				AlertMessages.showAlert("Unable to delete transaction record");
-				//display db errors
+				//display db errors in console
 				e.printStackTrace();
 			}
 		}	
