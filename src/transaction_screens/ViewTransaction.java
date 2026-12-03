@@ -189,7 +189,7 @@ public class ViewTransaction {
 		return editTransaction;
 	}
 	//returns currently selected record inside of transactionTable
-	//used for passing to editTransaction screen
+	//used for passing records to editTransaction screen
 	public Transaction getSelectedTransaction() {
 		Transaction selectedTransaction = transactionTable.getSelectionModel().getSelectedItem();
 		return selectedTransaction;
@@ -244,7 +244,5 @@ public class ViewTransaction {
 				e.printStackTrace();
 			}
 		}	
-	}
-				
-
+	}			
 }

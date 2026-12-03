@@ -1,5 +1,11 @@
 package savingGoal_screens;
 
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.time.LocalDate;
+
+import UserFeedback.AlertMessages;
+import database.SavingsGoalDB;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.DatePicker;
@@ -9,6 +15,7 @@ import javafx.scene.layout.Pane;
 import javafx.scene.shape.Line;
 import javafx.scene.text.Font;
 import objects.Income;
+import objects.SavingsGoal;
 
 public class EditSavingsGoal {
 	
@@ -28,6 +35,8 @@ public class EditSavingsGoal {
 	
 	private Button saveChanges;
 	private Button cancel;
+	
+	private SavingsGoal selectedSavingsGoal;
 	
 	
 	
@@ -167,6 +176,71 @@ public class EditSavingsGoal {
 	//EditSavingsGoal -> ViewSavingsGoal
 	public Button getSaveChanges() {
 		return saveChanges;
+	}
+	
+	public void setSavingsGoal(SavingsGoal savingsGoal) {
+		
+		selectedSavingsGoal = savingsGoal;
+		
+		savingsField.setText(savingsGoal.getAmount().toString());
+		savingsDate.setValue(savingsGoal.getDate());
+		
+	}
+	
+	public boolean saveSavingsGoalChanges() {
+		
+		try {
+			//checks if savingsField is empty
+			if(savingsField.getText().isEmpty()) {
+				//pop up for user feedback
+				AlertMessages.showAlert("Please enter a new savings goal amount.");
+				return false;
+			}
+			//retrieves new amount
+			BigDecimal amount = new BigDecimal(savingsField.getText());
+			//retrieves new date
+			LocalDate date = savingsDate.getValue();
+			
+			//checks if amount is greater than 0
+			if(amount.compareTo(BigDecimal.ZERO) <= 0) {
+				//pop up for user feedback
+				AlertMessages.showAlert("Amount must be greater than $0.00.");
+				return false;
+			}
+			
+			//checks if date field is empty
+			if(date == null) {
+				//pop up for user feedback
+				AlertMessages.showAlert("Please select a new savings goal date");
+				return false;
+			}
+			
+			//updates selectedSavingsGoal with newly entered info
+			selectedSavingsGoal.setAmount(amount);
+			selectedSavingsGoal.setDate(date);
+			//create savingsGoalDB object
+			SavingsGoalDB savingsGoalDB = new SavingsGoalDB();
+			//updates selected savingsGoal with newly entered info
+			savingsGoalDB.updateSavingsGoal(selectedSavingsGoal);
+			//pop up for user feedback
+			AlertMessages.showAlert("Savings goal record successfully updated.");
+			return true;
+			
+		  //catches invalid input (ex. abc)
+		} catch (NumberFormatException e) {
+			//pop up for user feedback
+			AlertMessages.showAlert("Please enter a valid savings goal amount.");
+			return false;
+			
+		  //catches DB errors
+		} catch (SQLException e) {
+			//pop up for user feedback
+			AlertMessages.showAlert("Unable to update savings goal record.");
+			e.printStackTrace();
+			return false;
+			
+		}
+		
 	}
 	
 }

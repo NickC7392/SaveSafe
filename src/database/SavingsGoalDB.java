@@ -41,6 +41,24 @@ public class SavingsGoalDB {
 		
 	}
 	
+	//used for updating an existing savingsGoal record
+	public void updateSavingsGoal(SavingsGoal savingsGoal) throws SQLException {
+		
+		//sql statement for editing/updating savingsGoal record
+		String sql = "UPDATE savings_goal SET goal_amount = ?, goal_date = ? WHERE goal_id = ?";
+		
+		PreparedStatement statement = db.getConnection().prepareStatement(sql);
+		
+		statement.setBigDecimal(1, savingsGoal.getAmount()); //sets goal_amount to 1st placeholder
+		statement.setDate(2, java.sql.Date.valueOf(savingsGoal.getDate())); //sets goal_date to 2nd placeholder
+		statement.setInt(3, savingsGoal.getSavingsGoalID()); //sets goal_id to 3rd placeholder
+		
+		statement.executeUpdate(); //since UPDATE adds info use executeUpdate
+		statement.close(); //close statement
+		db.close(); //close DB connection
+		
+	}
+	
 	//used for retrieving all SavingsGoal records from DB for viewing in ViewSavingsGoal screen
 	public ArrayList<SavingsGoal> getAllSavingsGoal() throws SQLException {
 		
@@ -80,6 +98,7 @@ public class SavingsGoalDB {
 		return savingsGoalList;//return ArrayList containing SavingsGoal record(s)
 		
 	}
+	
 	//used for deleting selected savingsGoal records from ViewSavingsGoal screen
 	public void deleteSavingsGoal(int savingsID) throws SQLException {
 		//sql query for deleting savingsGoal records

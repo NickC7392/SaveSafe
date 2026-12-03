@@ -250,13 +250,13 @@ public class EditTransaction {
 				AlertMessages.showAlert("Please enter a new transaction amount.");
 				return false;
 			}
-			//retrieves selected amount
+			//retrieves new amount
 			BigDecimal amount = new BigDecimal(transactionField.getText());
-			//retrieves selected date from datePicker
+			//retrieves snew date from datePicker
 			LocalDate date = transactionDate.getValue();
-			//retrieves selected category fromn comboBox
+			//retrieves new category fromn comboBox
 			int categoryID = transactionCategory.getSelectionModel().getSelectedIndex() + 1;
-			//retrieves selected description and trims off unwanted space
+			//retrieves new description and trims off unwanted space
 			String description = this.description.getText().trim();
 			
 			//checks if transaction amount is greater than 0

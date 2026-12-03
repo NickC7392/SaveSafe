@@ -53,7 +53,7 @@ public class AlertMessages {
     	//replaces default with delete and cancel buttons
     	alert.getButtonTypes().setAll(deleteButton, ButtonType.CANCEL);
     	
-    	 //sets message (done when setting alert)
+    	//sets message (done when setting alert)
     	alert.setContentText(message);
     	
     	//retrieve dialogPane (needed to styling)

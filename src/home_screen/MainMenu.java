@@ -196,5 +196,11 @@ public class MainMenu {
 		return viewSavings;
 	}
 	
+	//make financialSummary buttona accessible to application class for screen switching
+	//MainMenu -> FinancialSummary
+	public Button getFinancialSummary() {
+		return financialSummary;
+	}
+	
 
 }

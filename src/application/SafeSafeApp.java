@@ -1,8 +1,7 @@
 package application;
 
 import UserFeedback.AlertMessages;
-
-
+import financialSummary_screen.FinancialSummary;
 import home_screen.MainMenu;
 import income_screens.AddIncome;
 import income_screens.EditIncome;
@@ -11,6 +10,7 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import objects.Income;
+import objects.SavingsGoal;
 import objects.Transaction;
 import savingGoal_screens.EditSavingsGoal;
 import savingGoal_screens.SetSavingsGoal;
@@ -35,6 +35,7 @@ public class SafeSafeApp extends Application{
 		SetSavingsGoal setsavings = new SetSavingsGoal();
 		ViewSavingsGoal viewSavings = new ViewSavingsGoal();
 		EditSavingsGoal editSavings = new EditSavingsGoal();
+		FinancialSummary financialSummary = new FinancialSummary();
 
 		
 		//uses getLayout method from MainMenu class to return its pane
@@ -138,11 +139,11 @@ public class SafeSafeApp extends Application{
 			scene.setRoot(viewTransaction.getLayout());
 		});
 		//saveChanges button in EditTransaction; EditTransaction -> ViewTransaction
-		//handles saving and returning to ViewIncome
+		//handles saving and returning to ViewTransaction
 		editTransaction.getSaveChangesButton().setOnAction(e -> {
 			//saves changes and checks if update was successful
 			if(editTransaction.saveTransactionChanges()) {
-				//refreshes transactionTable with new record
+				//refreshes transactionTable with updated record
 				viewTransaction.loadTransactionRecords();
 				//returns to ViewTransaction screen
 				scene.setRoot(viewTransaction.getLayout());
@@ -175,12 +176,46 @@ public class SafeSafeApp extends Application{
 		
 		//EditSavings button in ViewSavingsGoal; ViewSavingsGoal -> EditSavingsGoal
 		viewSavings.getEditSavings().setOnAction(e -> {
+			//retrieves selectedSavingsGoal from savingsTable inside of ViewSavingsGoal
+			SavingsGoal selectedSavingsGoal = viewSavings.getSelectedSavingsGoal();
+			//checks to see if any savingsGoal record has been selected
+			if(selectedSavingsGoal == null) {
+				AlertMessages.showAlert("Please select a savings goal to edit.");
+				return;
+			}
+			//passes selectedSavingsGoal to EditSavingsGoal method (setSavingsGoal)
+			//which fills fields in EditSavingsGoal screeb
+			editSavings.setSavingsGoal(selectedSavingsGoal);
 			scene.setRoot(editSavings.getLayout());
 		});
 		
 		//Cancel button in EditSavingsGoal; EditSavingsGoal -> ViewSavingsGoal
 		editSavings.getCancelButton().setOnAction(e -> {
 			scene.setRoot(viewSavings.getLayout());
+		});
+		//saveChanges button in EditSavingsGoal; EditSavingsGoal -> ViewSavingsGoal
+		//handles saving and returning to ViewSavingsGoal 
+		editSavings.getSaveChanges().setOnAction(e -> {
+			//saves changes and checks if update was successful
+			if(editSavings.saveSavingsGoalChanges()) {
+				//refreshes savingsGoal table with updated record
+				viewSavings.loadSavingsGoalRecords();
+				//returns to ViewSavingsGoal screen
+				scene.setRoot(viewSavings.getLayout());
+			}
+			
+		});
+		
+		//####################### FINANCIALSUMMARY SCREEN NAVIGATION ################################//
+		
+		//financialSummary button in MainMenu; MainMenu -> FinancialSummary
+		main.getFinancialSummary().setOnAction(e -> {
+			scene.setRoot(financialSummary.getLayout());
+		});
+		
+		//returnHome button in FinancialSummary; FinancialSummary -> MainMenu
+		financialSummary.getReturnHome().setOnAction(e -> {
+			scene.setRoot(main.getLayout());
 		});
 		
 		

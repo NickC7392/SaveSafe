@@ -60,7 +60,7 @@ public class TransactionDB {
 		statement.setString(3, transaction.getDescription());
 		//sets date to 4th placeholder
 		statement.setDate(4, java.sql.Date.valueOf(transaction.getDate()));
-		//gets transactionID to identify which record to update
+		//sets transactionID to identify which record to update
 		statement.setInt(5, transaction.getTransactionID());
 		//executes command
 		statement.executeUpdate(); //since UPDATE adds information use .executeUpdate

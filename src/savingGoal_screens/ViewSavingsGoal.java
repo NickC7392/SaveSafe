@@ -181,6 +181,13 @@ public class ViewSavingsGoal {
 		return editSavingsGoal;
 	}
 	
+	//returns currently selected record inside of transaction table
+	//used for passing records to EditSavingsGoal screen
+	public SavingsGoal getSelectedSavingsGoal() {
+		SavingsGoal selectedSavingsGoal = savingsGoalTable.getSelectionModel().getSelectedItem();
+		return selectedSavingsGoal;
+	}
+	
 	//load SavingsGoal records from sql into savingsGoalTable
 	public void loadSavingsGoalRecords() {
 		
@@ -229,10 +236,7 @@ public class ViewSavingsGoal {
 				e.printStackTrace();
 				
 			}
-			
 		}
 	}
-	
-	
 }
 
