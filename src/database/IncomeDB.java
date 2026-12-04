@@ -119,8 +119,38 @@ public class IncomeDB {
 		//close db connection
 		db.close();
 		
+	}
+	
+	//used for calculationg total income from all income records
+	//used for FinancialSummary screen
+	public BigDecimal getTotalIncome() throws SQLException {
 		
+		//sql statement for calculating total income
+		String sql = "SELECT SUM(income_amount) AS total_income FROM Income";
+		//preapres sql query
+		PreparedStatement statement = db.getConnection().prepareStatement(sql);
+		//exeuctes query
+		ResultSet results = statement.executeQuery();
 		
+		//retrieves calculated total income
+		results.next();
+		BigDecimal totalIncome = results.getBigDecimal("total_income");
+		
+		//checks if total income = null
+		if (totalIncome == null) {
+			//sets amount = 0
+			totalIncome = BigDecimal.ZERO;
+		}
+		
+		//close resultset
+		results.close();
+		//close statement
+		statement.close();
+		//close db connection
+		db.close();
+		
+		//returns total income
+		return totalIncome;
 	}
 
 }

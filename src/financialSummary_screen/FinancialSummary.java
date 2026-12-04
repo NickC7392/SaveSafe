@@ -1,5 +1,14 @@
 package financialSummary_screen;
 
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.text.NumberFormat;
+import java.util.Locale;
+
+import UserFeedback.AlertMessages;
+import database.IncomeDB;
+import database.SavingsGoalDB;
+import database.TransactionDB;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -23,6 +32,9 @@ public class FinancialSummary {
 	
 	private Label totalSavingsGoalLabel;
 	private Label totalSavingsGoal;
+	
+	private Label availableBalanceLabel;
+	private Label availableBalance;
 	
 	private Line separator;
 	private Line separator2;
@@ -122,7 +134,7 @@ public class FinancialSummary {
 							   "-fx-text-fill: #A94442;");
 		
 		//total savings goal label
-		totalSavingsGoalLabel = new Label("Total Savings:");
+		totalSavingsGoalLabel = new Label("Total Savings Goals:");
 		//Styling
 		totalSavingsGoalLabel.setPrefWidth(300);
 		totalSavingsGoalLabel.setAlignment(Pos.CENTER);
@@ -143,6 +155,7 @@ public class FinancialSummary {
 								  "-fx-font-weight: BOLD;" +
 								  "-fx-text-fill: GOLDENROD;");
 		
+		//return home button
 		returnHome = new Button("Return Home");
 		//Styling
 		returnHome.setPrefSize(400, 60);
@@ -157,12 +170,33 @@ public class FinancialSummary {
 						"-fx-border-radius: 15px;" + //soft corners for border to match button
 						"-fx-background-radius: 15px;"); //soft corners for button);
 		
+		//available balance label
+		availableBalanceLabel = new Label("Available Balance:");
+		//Styling
+		availableBalanceLabel.setPrefWidth(600);
+		availableBalanceLabel.setAlignment(Pos.CENTER);
+		availableBalanceLabel.setLayoutX(300);
+		availableBalanceLabel.setLayoutY(450);
+		availableBalanceLabel.setStyle("-fx-font-size: 30px;" +
+									   "-fx-font-weight: BOLD;" +
+									   "-fx-text-fill: DARKSEAGREEN;");
 		
 		
+		//available balance
+		availableBalance = new Label("0.00");
+		//Styling
+		availableBalance.setPrefWidth(600);
+		availableBalance.setAlignment(Pos.CENTER);
+		availableBalance.setLayoutX(300);
+		availableBalance.setLayoutY(505);
+		availableBalance.setStyle("-fx-font-size: 50px;" +
+								  "-fx-font-weight: BOLD;" +
+								  "-fx-text-fill: GOLDENROD;");
 		
 		
 		layout.getChildren().addAll(pageTitle, pageName, separator, totalIncomeLabel, totalExpensesLabel, totalSavingsGoalLabel,
-									totalIncome, totalExpenses, totalSavingsGoal, separator2, pageInstruction, returnHome);
+									totalIncome, totalExpenses, totalSavingsGoal, separator2, pageInstruction, returnHome,
+									availableBalanceLabel,availableBalance);
 		
 		
 		
@@ -177,6 +211,78 @@ public class FinancialSummary {
 	//makes returnHome button accessible to application class for screen switching
 	public Button getReturnHome() {
 		return returnHome;
+	}
+	
+	//sets total income label with total income amount from DB
+	public void setTotalIncome() {
+		
+		try {
+			//create IncomeDB object
+			IncomeDB incomeDB = new IncomeDB();
+			//retrieve total income from DB
+			BigDecimal total = incomeDB.getTotalIncome();
+			//format total income as currency
+			NumberFormat currency = NumberFormat.getCurrencyInstance(Locale.US);
+			//display total income in totalIncome label
+			totalIncome.setText(currency.format(total));
+			
+		  //catch DB errors
+		} catch (SQLException e) {
+			//pop up for user feedback
+			AlertMessages.showAlert("Unable to retrieve total income.");
+			//display error details in console
+			e.printStackTrace();
+			
+		}
+		
+	}
+	
+	//sets total expenses label with total expense amount from DB
+	public void setTotalExpenses() {
+		
+		try {
+			//create TransactionDB object
+			TransactionDB transactionDB = new TransactionDB();
+			//retrieve total expenses from DB
+			BigDecimal total = transactionDB.getTotalExpenses();
+			//format total expenses as currency
+			NumberFormat currency = NumberFormat.getCurrencyInstance(Locale.US);
+			//display total expenses in totalExpenses label
+			totalExpenses.setText(currency.format(total));
+		
+		  //catch DB errors
+		} catch (SQLException e) {
+			//pop up for user feedback
+			AlertMessages.showAlert("Unable to retrieve total expenses");
+			//display error details in console
+			e.printStackTrace();
+			
+		}
+		
+	}
+	
+	//sets totalSavingsGoal label with total savings amount from DB
+	public void setTotalSavings() {
+		
+		try {
+			//create SavingsGoalDB object
+			SavingsGoalDB savingsGoalDB = new SavingsGoalDB();
+			//retrieve total savings from DB
+			BigDecimal total = savingsGoalDB.getTotalSavings();
+			//format total savings as currency
+			NumberFormat currency = NumberFormat.getCurrencyInstance(Locale.US);
+			//display total savings in totalSavingsGoal label
+			totalSavingsGoal.setText(currency.format(total));
+			
+		  //catch DB errors
+		} catch (SQLException e) {
+			//pop up for user feedback
+			AlertMessages.showAlert("Unable to retrieve total savings.");
+			//display error details in console
+			e.printStackTrace();
+			
+		}
+		
 	}
 
 }

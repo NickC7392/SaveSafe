@@ -179,10 +179,11 @@ public class EditSavingsGoal {
 	}
 	
 	public void setSavingsGoal(SavingsGoal savingsGoal) {
-		
+		//sets selected savingsGoal record
 		selectedSavingsGoal = savingsGoal;
-		
+		//displays selected savings goal in text field
 		savingsField.setText(savingsGoal.getAmount().toString());
+		//displaus selected savings date in date picker
 		savingsDate.setValue(savingsGoal.getDate());
 		
 	}

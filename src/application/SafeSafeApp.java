@@ -210,6 +210,9 @@ public class SafeSafeApp extends Application{
 		
 		//financialSummary button in MainMenu; MainMenu -> FinancialSummary
 		main.getFinancialSummary().setOnAction(e -> {
+			financialSummary.setTotalIncome(); //sets total income
+			financialSummary.setTotalExpenses(); //sets total expens
+			financialSummary.setTotalSavings(); //sets total savings
 			scene.setRoot(financialSummary.getLayout());
 		});
 		

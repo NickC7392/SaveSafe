@@ -1,12 +1,12 @@
 package database;
 
 import java.math.BigDecimal;
+
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
-
 import objects.SavingsGoal;
 
 public class SavingsGoalDB {
@@ -112,6 +112,40 @@ public class SavingsGoalDB {
 		statement.close();
 		//close DB connection
 		db.close();
+		
+	}
+	
+	//used for calculating total savings goals
+	//used for FinancialSummary screen
+	public BigDecimal getTotalSavings() throws SQLException {
+		
+		//sql statement for calculating total savings from all savings goal records
+		String sql = "SELECT SUM(goal_amount) AS total_savings FROM savings_goal";
+		//prepares sql query
+		PreparedStatement statement = db.getConnection().prepareStatement(sql);
+		//executes query
+		ResultSet results = statement.executeQuery();
+		
+		//retrieves calculated total savings
+		results.next();
+		BigDecimal totalSavings = results.getBigDecimal("total_savings");
+		
+		//checks if total expenses = null
+		if(totalSavings == null) {
+			//sets amount = 0 instead of null
+			totalSavings = BigDecimal.ZERO;
+		}
+		
+		//close resultset
+		results.close();
+		//close statement
+		statement.close();
+		//close DB connection
+		db.close();
+		
+		//return total savings goals
+		return totalSavings;
+		
 		
 	}
 

@@ -131,5 +131,37 @@ public class TransactionDB {
 
 	}
 	
+	//used for calculating total expenses from all transaction records
+	//used for FinancialSummary screen
+	public BigDecimal getTotalExpenses() throws SQLException {
+		
+		//sql statement for calculating total expenses
+		String sql = "SELECT SUM(transaction_amount) AS total_expenses FROM transactions";
+		//prepares sql query
+		PreparedStatement statement = db.getConnection().prepareStatement(sql);
+		//executes query
+		ResultSet results = statement.executeQuery();
+		
+		//retrieves calculated total expenses
+		results.next();
+		BigDecimal totalExpenses = results.getBigDecimal("total_expenses");
+		
+		//checks if total expenses = null
+		if(totalExpenses == null) {
+			//sets amount = 0 instead of null
+			totalExpenses = BigDecimal.ZERO;
+		}
+		
+		//close resultset
+		results.close();
+		//close statement
+		statement.close();
+		//close DB connection
+		db.close();
+		
+		//return total expenses
+		return totalExpenses;
+	}
+	
 
 }
