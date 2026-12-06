@@ -15,6 +15,7 @@ import objects.Transaction;
 import savingGoal_screens.EditSavingsGoal;
 import savingGoal_screens.SetSavingsGoal;
 import savingGoal_screens.ViewSavingsGoal;
+import spendingByCategory_screen.SpendingByCategory;
 import transaction_screens.AddTransaction;
 import transaction_screens.EditTransaction;
 import transaction_screens.ViewTransaction;
@@ -36,6 +37,7 @@ public class SafeSafeApp extends Application{
 		ViewSavingsGoal viewSavings = new ViewSavingsGoal();
 		EditSavingsGoal editSavings = new EditSavingsGoal();
 		FinancialSummary financialSummary = new FinancialSummary();
+		SpendingByCategory spendingByCategory = new SpendingByCategory();
 
 		
 		//uses getLayout method from MainMenu class to return its pane
@@ -213,11 +215,24 @@ public class SafeSafeApp extends Application{
 			financialSummary.setTotalIncome(); //sets total income
 			financialSummary.setTotalExpenses(); //sets total expens
 			financialSummary.setTotalSavings(); //sets total savings
+			financialSummary.setAvailableBalance(); //sets available balance
 			scene.setRoot(financialSummary.getLayout());
 		});
 		
 		//returnHome button in FinancialSummary; FinancialSummary -> MainMenu
 		financialSummary.getReturnHome().setOnAction(e -> {
+			scene.setRoot(main.getLayout());
+		});
+		
+		//####################### SPENDINGBYCATEGORY SCREEN NAVIGATION ################################//
+		
+		//spendingByCategory button in MainMenu; MainMenu -> SpendingByCategory
+		main.getSpendingByCategory().setOnAction(e -> {
+			scene.setRoot(spendingByCategory.getLayout());
+		});
+		
+		//returnHome button in SpendingByCategory; SpendingByCategory -> MainMenu
+		spendingByCategory.getReturnHome().setOnAction(e -> {
 			scene.setRoot(main.getLayout());
 		});
 		

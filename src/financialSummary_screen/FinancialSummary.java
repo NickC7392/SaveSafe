@@ -13,6 +13,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
+import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
 import javafx.scene.text.Font;
 
@@ -35,6 +36,8 @@ public class FinancialSummary {
 	
 	private Label availableBalanceLabel;
 	private Label availableBalance;
+	
+	private Label savingsGoalStatus;
 	
 	private Line separator;
 	private Line separator2;
@@ -100,7 +103,7 @@ public class FinancialSummary {
 								  "-fx-text-fill: DARKSEAGREEN;");
 		
 		//total income
-		totalIncome = new Label("0.00");
+		totalIncome = new Label("$0.00");
 		//Styling
 		totalIncome.setPrefWidth(300);
 		totalIncome.setAlignment(Pos.CENTER);
@@ -123,7 +126,7 @@ public class FinancialSummary {
 									"-fx-text-fill: DARKSEAGREEN;");
 		
 		//total expenses
-		totalExpenses = new Label("0.00");
+		totalExpenses = new Label();
 		//Styling
 		totalExpenses.setPrefWidth(300);
 		totalExpenses.setAlignment(Pos.CENTER);
@@ -145,7 +148,7 @@ public class FinancialSummary {
 									   "-fx-text-fill: DARKSEAGREEN;");
 		
 		//total savings goal
-		totalSavingsGoal = new Label("0.00");
+		totalSavingsGoal = new Label();
 		//Styling
 		totalSavingsGoal.setPrefWidth(300);
 		totalSavingsGoal.setAlignment(Pos.CENTER);
@@ -183,7 +186,7 @@ public class FinancialSummary {
 		
 		
 		//available balance
-		availableBalance = new Label("0.00");
+		availableBalance = new Label();
 		//Styling
 		availableBalance.setPrefWidth(600);
 		availableBalance.setAlignment(Pos.CENTER);
@@ -193,10 +196,18 @@ public class FinancialSummary {
 								  "-fx-font-weight: BOLD;" +
 								  "-fx-text-fill: GOLDENROD;");
 		
+		//savings goal status label
+		savingsGoalStatus = new Label();
+		//styling
+		savingsGoalStatus.setPrefWidth(600);
+		savingsGoalStatus.setAlignment(Pos.CENTER);
+		savingsGoalStatus.setLayoutX(300);
+		savingsGoalStatus.setLayoutY(590);
+				
 		
 		layout.getChildren().addAll(pageTitle, pageName, separator, totalIncomeLabel, totalExpensesLabel, totalSavingsGoalLabel,
 									totalIncome, totalExpenses, totalSavingsGoal, separator2, pageInstruction, returnHome,
-									availableBalanceLabel,availableBalance);
+									availableBalanceLabel,availableBalance, savingsGoalStatus);
 		
 		
 		
@@ -284,5 +295,83 @@ public class FinancialSummary {
 		}
 		
 	}
-
+	
+	//sets availableBalance label with balance calculated from DB (balance = income - savings goal - expenses)
+	public void setAvailableBalance() {
+		
+		try {
+			//Income DB object
+			IncomeDB incomeDB = new IncomeDB();
+			//Get total for all income records
+			BigDecimal income = incomeDB.getTotalIncome();
+			//TransactionDB object
+			TransactionDB transactionDB = new TransactionDB();
+			//Get total expenses from transaction records
+			BigDecimal expenses = transactionDB.getTotalExpenses();
+			//SavingsGoalDB object
+			SavingsGoalDB savingsGoalDB = new SavingsGoalDB();
+			//Get total for all savings goal records
+			BigDecimal savings = savingsGoalDB.getTotalSavings();
+			//calculate available balance
+			BigDecimal balance = income.subtract(savings).subtract(expenses);
+			//format balance as currency
+			NumberFormat currency = NumberFormat.getCurrencyInstance(Locale.US);
+			//display balance in availableBalance label
+			availableBalance.setText(currency.format(balance));
+			
+			//when no income, savingsGoal or transaction records have been saved:
+			if(income.compareTo(BigDecimal.ZERO) == 0 &&
+			   savings.compareTo(BigDecimal.ZERO) == 0 &&
+			   expenses.compareTo(BigDecimal.ZERO) == 0) {
+				//displays default savings goal status
+				savingsGoalStatus.setText("No Financial Records in System");
+				savingsGoalStatus.setStyle("-fx-font-size: 25px;" +
+										   "-fx-font-weight: BOLD;" +
+										   "-fx-text-fill: WHITE;");
+			
+			//checks if any savings goals have been set
+			} else if(savings.compareTo(BigDecimal.ZERO) == 0) {
+				//displays savings goal status as no savings goals set
+				savingsGoalStatus.setText("No Savings Goals Set");
+				savingsGoalStatus.setStyle("-fx-font-size: 25px;" +
+										   "-fx-font-weight: BOLD;" +
+										   "-fx-text-fill: WHITE;");
+				
+				
+			//checks if available available balance is positive
+			} else if(balance.compareTo(BigDecimal.ZERO) > 0) {
+				//displays savings goal status as on track
+				savingsGoalStatus.setText("Savings Goals: On Track!");
+				savingsGoalStatus.setStyle("-fx-font-size: 25px;" +
+										   "-fx-font-weight: BOLD;" +
+										   "-fx-text-fill: LAWNGREEN;");
+			
+			//checks if available balance is zero
+			} else if (balance.compareTo(BigDecimal.ZERO) == 0) {
+				//displays savings goal status as as risk
+				savingsGoalStatus.setText("Savings Goals: At Risk!");
+				savingsGoalStatus.setStyle("-fx-font-size: 25px;" +
+										   "-fx-font-weight: BOLD;" +
+										   "-fx-text-fill: GOLDENROD;");
+			
+			//checks if balance is negative
+			} else {
+				//displays savings goal status as below target
+				savingsGoalStatus.setText("Savings Goals: Below Target!");
+				savingsGoalStatus.setStyle("-fx-font-size: 25px;" +
+										   "-fx-font-weight: BOLD;" +
+										   "-fx-text-fill:  #A94442;");
+				
+			}
+		  //catch DB errors
+		} catch (SQLException e) {
+			//pop up for user feedback
+			AlertMessages.showAlert("Unable to calculate available balance.");
+			//display error details in console
+			e.printStackTrace();
+			
+		}
+		
+		
+	}
 }

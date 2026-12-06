@@ -202,5 +202,11 @@ public class MainMenu {
 		return financialSummary;
 	}
 	
+	//make Spending by Category button accessible to application class for screen switching
+	//MainMenu -> SpendingByCategory
+	public Button getSpendingByCategory() {
+		return spendingByCategory;
+	}
+	
 
 }
